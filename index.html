@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac mini 好价雷达</title><style>
+body{font-family:-apple-system,"PingFang SC",sans-serif;background:#0f1115;color:#f2f4f8;margin:0;padding:28px}
+h1{font-size:28px;margin:0 0 6px}.sub{color:#9aa3b2;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#1a1e27;border:1px solid #2a3040;border-radius:16px;padding:16px}
+.price{font-size:26px;font-weight:700}.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;margin:8px 6px 0 0}
+.good{background:#123d2a;color:#5eeaa0}.ghost{background:#3d2a12;color:#ffb35e}.meh{background:#2a3040;color:#c6ccd8}
+small{color:#9aa3b2;line-height:1.6}button{background:#f2f4f8;border:0;border-radius:99px;padding:9px 16px;font-weight:600;cursor:pointer}
+</style></head><body>
+<h1>Mac mini 好价雷达</h1><div class="sub">只报有货、且低于真实成交线的好价。无货低价 = 幽灵库存，直接过滤。演示数据为 12 月 23–25 日真实盯价记录，非实时挂牌。</div>
+<button onclick="render(true)">只看真好价</button> <button onclick="render(false)">看全部（含幽灵）</button>
+<p></p><div class="grid" id="g"></div>
+<p><small>成交线：M4 16+256 &lt; ¥3,300 · M2 16+256 &lt; ¥2,700 · M2 16+512 &lt; ¥3,000 · M6 低于中位价 10% 以上。判断顺序：先核库存，再比成交线，最后才看价格。</small></p>
+<script>
+const lines={"M4 16+256":3300,"M2 16+256":2700,"M2 16+512":3000,"M6 16+256":5778};
+const items=[
+ {m:"M4 16+256",p:2799,stock:false,src:"京东拍拍 · 12-23"},
+ {m:"M2 16+512",p:2199,stock:false,src:"京东拍拍 · 12-24"},
+ {m:"M2 16+256",p:3279,stock:true,src:"爱回收 · 12-23"},
+ {m:"M2 16+256",p:3549,stock:true,src:"爱回收 · 12-23"},
+ {m:"M6 16+256",p:6290,stock:true,src:"有货最低 · 12-25"}];
+function verdict(i){ if(!i.stock) return["ghost","幽灵库存 · 已过滤"];
+ const d=lines[i.m]-i.p; return d>0?["good","真好价 · 低于成交线 ¥"+d]:["meh","有货但不便宜 · 高于成交线 ¥"+(-d)];}
+function render(only){ document.getElementById("g").innerHTML=items
+ .filter(i=>!only||verdict(i)[0]==="good")
+ .map(i=>{const[v,t]=verdict(i);return `<div class="card"><div>${i.m}</div><div class="price">¥${i.p.toLocaleString()}</div><span class="tag ${v}">${t}</span><br><small>${i.src} · ${i.stock?"有货":"无货"}</small></div>`}).join("")
+ || '<div class="card">当前没有真好价——这正是雷达的价值：宁可空报，不报幽灵。</div>';}
+render(false);
+</script></body></html>
