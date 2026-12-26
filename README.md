@@ -1,0 +1,1 @@
+# mac-mini-deal-radar
